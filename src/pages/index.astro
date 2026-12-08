@@ -1,154 +1,111 @@
 ---
 import { getCollection } from 'astro:content';
-import { Image } from 'astro:assets';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import PostCard from '../components/PostCard.astro';
 import site from '../data/site.json';
-import profileImg from '../assets/profile.jpg';
+import games from '../data/games.json';
 
-const posts = (await getCollection('blog', ({ data }) => !data.draft))
-  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf())
-  .slice(0, 3);
+const projects = await getCollection('projects', ({ data }) => !data.draft);
+const posts = await getCollection('blog', ({ data }) => !data.draft);
+
+// Projects and posts share one list, newest first.
+const rows = [
+  ...projects.map((p) => ({ date: p.data.date, kind: 'Project', title: p.data.name, href: `/projects/${p.id}/` })),
+  ...posts.map((p) => ({ date: p.data.pubDate, kind: 'Writing', title: p.data.title, href: `/blog/${p.id}/` })),
+].sort((a, b) => b.date.valueOf() - a.date.valueOf() || a.href.localeCompare(b.href));
+
+// Frontmatter dates are midnight UTC, so format in UTC to keep the month.
+const month = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', timeZone: 'UTC' });
 ---
 
 <BaseLayout title={`${site.name} — Software Engineer`}>
-  <section class="hero">
-    <Image src={profileImg} alt={site.name} class="avatar" width={180} height={180} densities={[1, 2]} />
-    <div>
-      <h1>{site.heroGreeting}</h1>
-      <p class="tagline">{site.tagline}</p>
-      <p class="pill">{site.openToCallout}</p>
-      <p class="cta">
-        <a href={site.resume} class="btn" download="Rajat-Bhagat-Resume.pdf">Download Resume ↓</a>
-        {site.chatEndpoint && (
-          <a href="/ask-my-resume/" class="btn btn-ghost">💬 Ask My Resume</a>
-        )}
-      </p>
+  <div class="home">
+    <h1 class="visually-hidden">{site.name}</h1>
+    <p class="intro muted">{site.summary} <a href="/about/">About me →</a></p>
+
+    <h2>Work &amp; writing</h2>
+    <ul>
       {
-        site.chatEndpoint && (
-          <p class="chat-hint muted">
-            In a hurry? My AI assistant can answer questions about my experience, skills, and
-            projects — <a href="/ask-my-resume/">ask it anything</a>.
-          </p>
-        )
+        rows.map((row) => (
+          <li>
+            <span class="meta">{month(row.date)}</span>
+            <a href={row.href}>{row.title}</a>
+            <span class="meta">{row.kind}</span>
+          </li>
+        ))
       }
-      <p class="links">
-        <a href={`mailto:${site.email}`}>Email</a> ·
-        <a href={site.linkedin} target="_blank" rel="noopener">LinkedIn</a> ·
-        <a href={site.github} target="_blank" rel="noopener">GitHub</a> ·
-        {site.location}
-      </p>
-    </div>
-  </section>
+    </ul>
 
-  <h2 class="section-title">What I work with</h2>
-  <div class="skills">
-    {
-      site.skills.map(({ group, items }) => (
-        <div class="card">
-          <h3>{group}</h3>
-          <p class="muted">{items}</p>
-        </div>
-      ))
-    }
+    <h2>Play</h2>
+    <ul>
+      {
+        games.map((game) => (
+          <li>
+            <span class="meta">Game</span>
+            <a href="/games/">{game.name}</a>
+            <span class="meta">Party</span>
+          </li>
+        ))
+      }
+    </ul>
   </div>
-
-  <h2 class="section-title">Highlights</h2>
-  <ul class="highlights">
-    {site.highlights.map((h) => <li>{h}</li>)}
-  </ul>
-
-  {
-    posts.length > 0 && (
-      <>
-        <h2 class="section-title">Latest from the blog</h2>
-        <div class="post-list">
-          {posts.map((post) => (
-            <PostCard post={post} />
-          ))}
-        </div>
-        <p>
-          <a href="/blog/">All posts →</a>
-        </p>
-      </>
-    )
-  }
 </BaseLayout>
 
 <style>
-  .hero {
-    display: flex;
-    align-items: center;
-    gap: 2rem;
-    margin-top: 3rem;
-    flex-wrap: wrap;
+  .home {
+    max-width: 40rem;
+    margin: 3rem auto 0;
   }
 
-  .avatar {
-    border-radius: 50%;
-    object-fit: cover;
-    border: 3px solid var(--border);
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 
-  h1 {
-    margin: 0 0 0.5rem;
-    font-size: 2.2rem;
+  .intro {
+    margin: 0;
   }
 
-  .tagline {
-    max-width: 42rem;
-    margin: 0 0 0.75rem;
+  h2 {
+    margin: 2.5rem 0 0.5rem;
+    font-size: 0.75rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
     color: var(--text-muted);
   }
 
-  .links {
-    margin-top: 0.75rem;
-    font-size: 0.95rem;
-  }
-
-  .cta {
-    display: flex;
-    gap: 0.75rem;
-    flex-wrap: wrap;
-  }
-
-  .btn-ghost {
-    background: var(--accent-soft);
-    color: var(--accent);
-  }
-
-  .chat-hint {
-    margin: 0.25rem 0 0;
-    font-size: 0.9rem;
-    max-width: 42rem;
-  }
-
-  .skills {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-    gap: 1rem;
-  }
-
-  .skills h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1rem;
-  }
-
-  .skills p {
+  ul {
+    list-style: none;
     margin: 0;
-    font-size: 0.92rem;
+    padding: 0;
   }
 
-  .highlights {
-    padding-left: 1.25rem;
-  }
-
-  .highlights li {
-    margin-bottom: 0.4rem;
-  }
-
-  .post-list {
+  li {
     display: grid;
+    grid-template-columns: 6rem 1fr auto;
+    align-items: baseline;
     gap: 1rem;
+    padding: 0.8rem 0;
+    border-top: 1px solid var(--border);
+  }
+
+  li a {
+    color: var(--text);
+  }
+
+  .meta {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+  }
+
+  @media (max-width: 600px) {
+    li {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
   }
 </style>

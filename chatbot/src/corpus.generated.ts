@@ -5,9 +5,8 @@ export const CORPUS = `# Profile
 {
   "name": "Rajat Manish Bhagat",
   "brandName": "Rajat Bhagat",
-  "heroGreeting": "Hi, I'm Rajat 👋",
   "tagline": "Software engineer specializing in data platforms, cloud infrastructure, and backend systems. Most recently an Associate Principal Software Engineer on the Data Platform team at The Options Clearing Corporation.",
-  "openToCallout": "🔍 Open to new opportunities in the Data Platform space",
+  "summary": "I'm a software engineer in Chicago who works on data platforms, cloud infrastructure, and backend systems. Here are the projects, writing, and games I've been building.",
   "location": "Chicago, USA",
   "email": "rajat.bhagat@gmail.com",
   "linkedin": "https://www.linkedin.com/in/rmbhagat/",
@@ -162,21 +161,6 @@ date: 2026-09-15
 ![Claude Usage Widget showing session and weekly limits beside per-model token totals](images/claude-usage-widget.png)
 
 A native macOS WidgetKit widget (small, medium and large) plus a menu bar gauge showing how much of my Claude Pro plan I've used: the 5-hour session limit and the weekly limit with live reset countdowns, and a per-model breakdown — Opus, Sonnet, Haiku — of tokens over the last 7 days. Widget extensions are sandboxed and can't read a keychain or shell out, so a small unsandboxed menu bar app does the collecting: it reads Claude Code's own OAuth token from the keychain, asks the same endpoint the \`/usage\` command uses, sums per-model tokens from the local transcripts (deduplicating the streamed chunks that repeat every usage block — over half the lines), and hands the widget a snapshot. The hard part was doing it with no Apple developer account: App Groups, the normal app-to-widget bridge, need a provisioning profile, so the app writes straight into the widget's sandbox container instead, and ad-hoc signing quietly injects a debugger-attach entitlement into release builds that had to be switched off since the token lives in the app's memory. The screenshots in the README are rendered from the real SwiftUI views with \`ImageRenderer\`, so they never go stale.
-
-
----
-
----
-name: Meal Planner
-description: 'A meal-planning web app my household actually runs on — shared weekly calendar, family cookbook, and a generated grocery list.'
-tech: [Next.js, TypeScript, Supabase, PostgreSQL, Vercel, Vitest, Playwright]
-links:
-  - label: Live app
-    url: https://meal-planner-ten-gray.vercel.app
-date: 2026-08-19
----
-
-A meal-planning web app my household actually runs on: a shared weekly calendar of breakfasts, lunches and dinners, a family recipe cookbook with import from Spoonacular, and a grocery list generated from the week's plan whose check-offs survive replanning. Next.js route handlers on Vercel serve both UI and API over Supabase Postgres, with Google sign-in behind an invite-only allowlist, explicit SQL and deny-all row-level security as a backstop, CI that greps the built client bundle for leaked secret values, and unit, integration and Playwright end-to-end test layers. Sign-in is invite-only, so the link stops politely at the front door.
 
 
 ---
