@@ -6,7 +6,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 Two purposes, and most of the design decisions below fall out of one of them.
 
-**1. A job-search shopfront.** The primary audience is recruiters and hiring managers — `site.json` leads with an "Open to new opportunities in the Data Platform space" callout, the hero pushes a resume download, and the chatbot's whole reason for existing is answering recruiter-style questions about Rajat's experience. Consequences to respect when changing things:
+**1. A job-search shopfront.** The primary audience is recruiters and hiring managers — `/about/` holds the resume download, experience, and skills, and the chatbot's whole reason for existing is answering recruiter-style questions about Rajat's experience. Consequences to respect when changing things:
 - Content must be updatable in **one file, in a minute** — a new job or project can't require touching `.astro`. That's why everything is Markdown + `site.json` (see below).
 - It must load fast, work on a phone, and cost nothing to host — hence static Astro on GitHub Pages, no client framework, no analytics or tracking.
 - Accuracy and tone matter more than cleverness. Experience bullets are sanitized real work; the chatbot is instructed never to guess or embellish, because a fabricated claim reaches an actual hiring manager.
@@ -54,7 +54,7 @@ Verification for any change: `npm run build` at root, plus `cd chatbot && npm ru
 
 All site content lives in two places, and `.astro` files only render it:
 
-- `src/data/site.json` — name, tagline, contact links, skills, highlights, education, certifications, and `chatEndpoint`.
+- `src/data/site.json` — name, home-page summary, tagline, contact links, skills, highlights, education, certifications, and `chatEndpoint`.
 - `src/content/{experience,projects,blog}/*.md` — one file per item. Frontmatter is validated by Zod schemas in `src/content.config.ts`; the markdown body is the prose/bullets. Project screenshots go in `src/content/projects/images/` and are referenced with a relative `![...](images/x.png)` in the body — there is no image field in the schema.
 
 Ordering is derived from frontmatter, so adding an item never means renumbering others:
@@ -64,7 +64,7 @@ Ordering is derived from frontmatter, so adding an item never means renumbering 
 
 `draft: true` on a blog post excludes it from the site build *and* from the chatbot corpus. Blog categories are open-ended: `/blog/category/<slug>/` pages are generated from whatever `category` values exist, slugified by `src/utils/slug.ts` so "Movies"/"movies" collapse into one page.
 
-The exception is `/games/`: those pages are hand-written static HTML in `public/baby-feud/` (served as-is, outside Astro), and `src/pages/games.astro` lists them from an inline array rather than a collection.
+The exception is `/games/`: those pages are hand-written static HTML in `public/baby-feud/` (served as-is, outside Astro), and `src/pages/games.astro` and the home page list them from `src/data/games.json` rather than a collection.
 
 ## Cross-project coupling
 
@@ -84,7 +84,7 @@ The system prompt (`chatbot/src/chat.ts` → `buildSystemPrompt()`) is the load-
 
 Model output is untrusted (prompt-injectable), so the widget renders it with `MarkdownIt({ html: false })` — raw HTML is escaped and `javascript:`/`data:` links are rejected. Keep it that way.
 
-The widget is **dormant by default**: it renders only when `site.chatEndpoint` is set in `src/data/site.json` (in dev it falls back to `localhost:8787` automatically). The home page CTA and `/ask-my-resume/` link are gated on the same value.
+The widget is **dormant by default**: it renders only when `site.chatEndpoint` is set in `src/data/site.json` (in dev it falls back to `localhost:8787` automatically). The `/about/` CTA and `/ask-my-resume/` link are gated on the same value.
 
 Phase-by-phase plan, open exercises (Phase 2 = real RAG with Workers AI embeddings + Vectorize), and the reasoning behind deferred decisions live in `docs/chatbot-plan.md` and `docs/chatbot-learning-plan.md`. Read them before changing worker behavior — several apparent gaps (the off-topic gate, for instance) are documented deliberate deferrals, not TODOs. The Vectorize/AI bindings sit commented out in `chatbot/wrangler.jsonc` awaiting that work.
 

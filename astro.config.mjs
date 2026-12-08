@@ -7,6 +7,7 @@ export default defineConfig({
   site: 'https://rajatbhagat.github.io',
   integrations: [sitemap()],
   redirects: {
+    '/experience/': '/about/',
     '/chat/': '/ask-my-resume/',
   },
 });

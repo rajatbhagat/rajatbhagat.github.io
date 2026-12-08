@@ -23,7 +23,7 @@ npm run preview    # preview the production build
 
 | What | Where |
 |---|---|
-| Name, tagline, contact links, skills, highlights, education, certifications | `src/data/site.json` |
+| Name, home-page summary, tagline, contact links, skills, highlights, education, certifications | `src/data/site.json` |
 | Work experience | `src/content/experience/*.md` — one file per job; frontmatter = company/title/period, markdown body = the bullets. `order: 1` shows first |
 | Projects | `src/content/projects/*.md` — one file per project; frontmatter = name/tech/links, markdown body = description |
 | Blog posts | `src/content/blog/*.md` |

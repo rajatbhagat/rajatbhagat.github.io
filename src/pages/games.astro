@@ -1,23 +1,9 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 import site from '../data/site.json';
+// The games themselves are plain HTML in public/; add one entry per game.
+import games from '../data/games.json';
 
-// Party games. The pages themselves are plain HTML in public/, so they are
-// listed here by hand rather than through a content collection — one entry
-// per game, add another object to grow the list.
-const games = [
-  {
-    name: 'Baby Feud',
-    blurb:
-      'Family-Feud-style survey game for a baby shower. Fifteen rounds, two teams, flip-up answer board and a running scoreboard.',
-    tech: ['Two screens', 'WebRTC', 'Same wifi', 'No install'],
-    play: { label: 'Open the game screen', url: '/baby-feud/' },
-    host: { label: 'Host panel', url: '/baby-feud/host/' },
-    note: 'Put the game screen on the TV, open the host panel on your phone, and pair them with the 4-character room code. Answers stay on your phone; tapping one flips it on the big screen.',
-    requirement:
-      'Both devices must be on the same wifi. The phone talks to the screen directly rather than through a server, which is what keeps the answers private — but it also means a phone on mobile data usually cannot reach the screen at all.',
-  },
-];
 ---
 
 <BaseLayout
